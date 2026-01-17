@@ -1,30 +1,37 @@
 
 import React, { useState } from 'react';
 import Sidebar from './components/Sidebar';
+import LoginPage from './components/LoginPage';
 import { AppRole } from './types';
 import TenantManager from './views/TenantManager';
 import EncounterView from './views/EncounterView';
 import SatuSehatConsole from './views/SatuSehatConsole';
 import BillingView from './views/BillingView';
-import { LayoutDashboard, Users, Activity, Settings, Bell, Search } from 'lucide-react';
+import { Activity, Bell, Search, LogOut } from 'lucide-react';
+
+interface UserState {
+  role: AppRole;
+  tenantName: string;
+  name: string;
+}
 
 const DashboardHome = () => (
   <div className="p-6">
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
       <div className="md:col-span-2 space-y-6">
         <div className="bg-gradient-to-r from-blue-600 to-indigo-700 p-8 rounded-3xl text-white shadow-xl">
-          <h2 className="text-3xl font-bold mb-2">Selamat Pagi, Dr. John!</h2>
+          <h2 className="text-3xl font-bold mb-2">Selamat Pagi, Tim Mediviz!</h2>
           <p className="text-blue-100 mb-8 max-w-md">Ada 12 janji temu hari ini, pastikan semua resource SatuSehat tersinkronisasi dengan baik.</p>
           <div className="flex gap-4">
-            <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl flex-1">
+            <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl flex-1 text-center">
               <p className="text-xs font-semibold opacity-70 uppercase mb-1">Pasien Antri</p>
               <p className="text-2xl font-bold">04</p>
             </div>
-            <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl flex-1">
+            <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl flex-1 text-center">
               <p className="text-xs font-semibold opacity-70 uppercase mb-1">Selesai</p>
               <p className="text-2xl font-bold">08</p>
             </div>
-            <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl flex-1">
+            <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl flex-1 text-center">
               <p className="text-xs font-semibold opacity-70 uppercase mb-1">Keterisian</p>
               <p className="text-2xl font-bold">65%</p>
             </div>
@@ -100,9 +107,33 @@ const DashboardHome = () => (
 );
 
 const App: React.FC = () => {
+  const [user, setUser] = useState<UserState | null>(null);
   const [activeTab, setActiveTab] = useState('dashboard');
-  const [role, setRole] = useState<AppRole>(AppRole.CLINIC_ADMIN);
-  const [tenantName, setTenantName] = useState('Klinik Sehat Utama');
+
+  const handleLogin = (role: AppRole, tenantName: string) => {
+    setUser({
+      role,
+      tenantName,
+      name: role === AppRole.DOCTOR ? 'Dr. John Doe' : 'Administrator'
+    });
+    // Set landing tab based on role
+    if (role === AppRole.SUPER_ADMIN) {
+      setActiveTab('tenants');
+    } else if (role === AppRole.DOCTOR) {
+      setActiveTab('encounters');
+    } else {
+      setActiveTab('dashboard');
+    }
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    setActiveTab('dashboard');
+  };
+
+  if (!user) {
+    return <LoginPage onLogin={handleLogin} />;
+  }
 
   const renderContent = () => {
     switch(activeTab) {
@@ -111,7 +142,7 @@ const App: React.FC = () => {
       case 'encounters': return <EncounterView />;
       case 'satusehat': return <SatuSehatConsole />;
       case 'billing': return <BillingView />;
-      case 'patients': return <div className="p-10 text-center text-slate-400">Modul Pasien sedang dikembangkan...</div>;
+      case 'patients': return <div className="p-10 text-center text-slate-400 font-medium">Modul Pasien sedang disinkronisasi...</div>;
       default: return <DashboardHome />;
     }
   };
@@ -121,8 +152,9 @@ const App: React.FC = () => {
       <Sidebar 
         activeTab={activeTab} 
         setActiveTab={setActiveTab} 
-        role={role} 
-        tenantName={tenantName}
+        role={user.role} 
+        tenantName={user.tenantName}
+        onLogout={handleLogout}
       />
       
       <main className="ml-64 flex-1">
@@ -137,30 +169,27 @@ const App: React.FC = () => {
           </div>
           
           <div className="flex items-center gap-6">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-tighter">View as:</span>
-              <select 
-                className="text-xs font-bold bg-slate-100 border-none rounded-lg px-2 py-1 outline-none text-blue-700"
-                value={role}
-                onChange={(e) => setRole(e.target.value as AppRole)}
-              >
-                <option value={AppRole.SUPER_ADMIN}>Super Admin (SaaS)</option>
-                <option value={AppRole.CLINIC_ADMIN}>Admin Klinik</option>
-                <option value={AppRole.DOCTOR}>Dokter</option>
-              </select>
+            <div className="text-right">
+              <p className="text-sm font-bold text-slate-800">{user.name}</p>
+              <p className="text-[10px] text-blue-600 font-bold uppercase tracking-wider">{user.role.replace('_', ' ')}</p>
             </div>
             
-            <button className="p-2 text-slate-400 hover:bg-slate-100 rounded-xl relative">
+            <button className="p-2 text-slate-400 hover:bg-slate-100 rounded-xl relative transition-colors">
               <Bell size={20} />
               <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
             </button>
-            <button className="p-2 text-slate-400 hover:bg-slate-100 rounded-xl">
-              <Settings size={20} />
+            
+            <button 
+              onClick={handleLogout}
+              className="flex items-center gap-2 p-2 px-3 text-red-500 hover:bg-red-50 rounded-xl transition-colors font-semibold text-sm"
+            >
+              <LogOut size={18} />
+              <span className="hidden xl:inline">Keluar</span>
             </button>
           </div>
         </header>
 
-        <div className="animate-in fade-in duration-500">
+        <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
           {renderContent()}
         </div>
       </main>
