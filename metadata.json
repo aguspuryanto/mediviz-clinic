@@ -1,0 +1,5 @@
+{
+  "name": "Mediviz Clinic - Modern Clinic Management System",
+  "description": "A comprehensive multi-tenant clinic management system with SatuSehat integration features, dynamic medical forms per department, and automated healthcare practitioner fee management.",
+  "requestFramePermissions": []
+}
