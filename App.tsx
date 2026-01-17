@@ -7,6 +7,7 @@ import TenantManager from './views/TenantManager';
 import EncounterView from './views/EncounterView';
 import SatuSehatConsole from './views/SatuSehatConsole';
 import BillingView from './views/BillingView';
+import PatientView from './views/PatientView';
 import { Activity, Bell, Search, LogOut } from 'lucide-react';
 
 interface UserState {
@@ -142,7 +143,7 @@ const App: React.FC = () => {
       case 'encounters': return <EncounterView />;
       case 'satusehat': return <SatuSehatConsole />;
       case 'billing': return <BillingView />;
-      case 'patients': return <div className="p-10 text-center text-slate-400 font-medium">Modul Pasien sedang disinkronisasi...</div>;
+      case 'patients': return <PatientView />;
       default: return <DashboardHome />;
     }
   };
